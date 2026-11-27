@@ -36,9 +36,10 @@ Details and the checklist of what to record (source, download date, license) are
 From the project root:
 
 ```bash
+python server.py            # custom HTML/CSS/JS frontend (http://127.0.0.1:5000)
+streamlit run app.py        # Streamlit interface
 python src/analysis.py      # data quality, descriptive stats, figures, hypothesis tests -> reports/
 python src/train_model.py   # CV comparison, final test evaluation, saves models/crop_pipeline.joblib
-streamlit run app.py        # interactive prediction app
 python -m pytest            # tests (use a small synthetic dataset, not your real one)
 ```
 

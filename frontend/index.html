@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crop Recommendation System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <span class="brand-tag">Statistical Machine Learning</span>
+        <h1 class="brand-title">Crop Recommendation System</h1>
+      </div>
+      <div class="header-meta">
+        <div class="meta-pill">
+          <span class="meta-label">Model</span>
+          <span class="meta-val" id="model-name-badge">Random Forest</span>
+        </div>
+        <div class="meta-pill">
+          <span class="meta-label">Accuracy</span>
+          <span class="meta-val" id="model-acc-badge">99.3%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="page-container">
+
+    <!-- Introduction & Color Palette Bar -->
+    <section class="intro-section">
+      <div class="intro-content">
+        <h2 class="section-title">Decision Support for Agriculture</h2>
+        <p class="section-desc">
+          Predict the most suitable crop based on soil nutrient levels and environmental climate conditions.
+          Trained on empirical agronomical data across 22 crop classes.
+        </p>
+      </div>
+
+      <!-- Quick Preset Selection -->
+      <div class="presets-card">
+        <div class="presets-header">
+          <span class="presets-label">Sample Field Profiles</span>
+          <span class="presets-subtext">Click to load test parameters</span>
+        </div>
+        <div class="presets-grid" id="presets-container">
+          <!-- Populated dynamically by JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid: Form (Left) & Results (Right) -->
+    <div class="workspace-grid">
+      
+      <!-- Input Parameters Column -->
+      <section class="card form-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <span class="card-eyebrow">Input Variables</span>
+            <h3 class="card-title">Soil & Climate Parameters</h3>
+          </div>
+          <button type="button" class="btn-text" id="reset-btn">Clear All</button>
+        </div>
+
+        <form id="prediction-form" novalidate>
+          
+          <!-- Soil Nutrients Group -->
+          <div class="field-group">
+            <div class="group-title">Soil Nutrients (N-P-K)</div>
+            
+            <div class="input-grid">
+              
+              <!-- Nitrogen -->
+              <div class="input-field" id="field-N">
+                <label for="input-N">
+                  Nitrogen (N)
+                  <span class="range-indicator">0 - 300</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="any" id="input-N" name="N" placeholder="e.g. 90" required>
+                  <span class="input-unit">ratio</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+              <!-- Phosphorus -->
+              <div class="input-field" id="field-P">
+                <label for="input-P">
+                  Phosphorus (P)
+                  <span class="range-indicator">0 - 300</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="any" id="input-P" name="P" placeholder="e.g. 42" required>
+                  <span class="input-unit">ratio</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+              <!-- Potassium -->
+              <div class="input-field" id="field-K">
+                <label for="input-K">
+                  Potassium (K)
+                  <span class="range-indicator">0 - 400</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="any" id="input-K" name="K" placeholder="e.g. 43" required>
+                  <span class="input-unit">ratio</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Environmental Factors Group -->
+          <div class="field-group">
+            <div class="group-title">Environmental Conditions</div>
+
+            <div class="input-grid">
+              
+              <!-- Temperature -->
+              <div class="input-field" id="field-temperature">
+                <label for="input-temperature">
+                  Temperature
+                  <span class="range-indicator">-10 to 60</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="any" id="input-temperature" name="temperature" placeholder="e.g. 21.0" required>
+                  <span class="input-unit">deg C</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+              <!-- Humidity -->
+              <div class="input-field" id="field-humidity">
+                <label for="input-humidity">
+                  Relative Humidity
+                  <span class="range-indicator">0 - 100</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="any" id="input-humidity" name="humidity" placeholder="e.g. 82.0" required>
+                  <span class="input-unit">%</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+              <!-- pH -->
+              <div class="input-field" id="field-ph">
+                <label for="input-ph">
+                  Soil pH
+                  <span class="range-indicator">0.0 - 14.0</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="0.1" id="input-ph" name="ph" placeholder="e.g. 6.5" required>
+                  <span class="input-unit">pH</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+              <!-- Rainfall -->
+              <div class="input-field" id="field-rainfall">
+                <label for="input-rainfall">
+                  Rainfall
+                  <span class="range-indicator">0 - 1000</span>
+                </label>
+                <div class="input-wrapper">
+                  <input type="number" step="any" id="input-rainfall" name="rainfall" placeholder="e.g. 200.0" required>
+                  <span class="input-unit">mm</span>
+                </div>
+                <div class="field-error"></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Form Global Errors -->
+          <div class="form-alert" id="form-alert" style="display: none;"></div>
+
+          <!-- Submit Button -->
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" id="submit-btn">
+              <span class="btn-text-label">Recommend Crop</span>
+              <span class="btn-spinner" id="btn-spinner"></span>
+            </button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- Output & Analysis Column -->
+      <section class="card output-card">
+        
+        <!-- Empty State -->
+        <div class="state-empty" id="state-empty">
+          <div class="empty-graphic">
+            <div class="palette-swatch swatch-merino"></div>
+            <div class="palette-swatch swatch-rock"></div>
+            <div class="palette-swatch swatch-venice"></div>
+          </div>
+          <h4 class="empty-title">Awaiting Soil Profile</h4>
+          <p class="empty-desc">
+            Provide the required measurements on the left or select a sample profile above to generate an agronomical recommendation.
+          </p>
+        </div>
+
+        <!-- Result View (Hidden initially) -->
+        <div class="state-result" id="state-result" style="display: none;">
+          
+          <div class="result-badge-row">
+            <span class="badge-label">Optimal Recommendation</span>
+            <span class="badge-tag" id="confidence-tag">High Confidence</span>
+          </div>
+
+          <div class="crop-hero">
+            <h2 class="crop-name" id="recommended-crop-name">-</h2>
+            <p class="crop-subtitle" id="crop-subtitle">Identified as the highest yielding candidate for these soil and climate metrics.</p>
+          </div>
+
+          <!-- Probability Breakdown -->
+          <div class="analysis-block">
+            <div class="block-header">
+              <span class="block-title">Top Candidate Likelihood</span>
+              <span class="block-note">Multiclass probability distribution</span>
+            </div>
+            
+            <div class="probability-list" id="probability-list">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+          <!-- Advisory / Warnings Block -->
+          <div class="warning-block" id="warning-block" style="display: none;">
+            <div class="warning-title">Agronomic Advisory Notice</div>
+            <ul class="warning-list" id="warning-list"></ul>
+          </div>
+
+          <!-- Model Context Card -->
+          <div class="meta-footer">
+            <div class="meta-footer-item">
+              <span class="meta-k">Architecture</span>
+              <span class="meta-v">Random Forest Classifier</span>
+            </div>
+            <div class="meta-footer-item">
+              <span class="meta-k">Evaluated Classes</span>
+              <span class="meta-v">22 Cultivars</span>
+            </div>
+            <div class="meta-footer-item">
+              <span class="meta-k">Held-out Macro F1</span>
+              <span class="meta-v">0.993</span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
