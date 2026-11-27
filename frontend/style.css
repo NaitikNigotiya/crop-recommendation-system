@@ -716,4 +716,169 @@ body {
   color: var(--venice-blue);
 }
 
+/* ==========================================================================
+   Histogram Section
+   ========================================================================== */
+
+.histogram-card {
+  margin-top: 10px;
+}
+
+.hist-stat-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hist-badge {
+  background: var(--merino-light);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.hist-badge-k {
+  color: var(--rock-blue);
+  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.68rem;
+}
+
+.hist-badge-v {
+  color: var(--venice-blue);
+  font-weight: 600;
+}
+
+.hist-controls {
+  margin-bottom: 20px;
+}
+
+.hist-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hist-tab {
+  background: var(--merino-light);
+  border: 1px solid var(--border-color);
+  color: var(--venice-blue);
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.hist-tab:hover {
+  border-color: var(--venice-blue);
+  background: rgba(132, 179, 206, 0.2);
+}
+
+.hist-tab.active {
+  background: var(--venice-blue);
+  color: var(--merino);
+  border-color: var(--venice-blue);
+}
+
+.hist-chart-wrapper {
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 20px 24px;
+}
+
+.hist-chart-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.hist-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+}
+
+.hist-bar {
+  fill: var(--rock-blue);
+  transition: fill 0.2s ease, y 0.3s ease, height 0.3s ease;
+  cursor: pointer;
+}
+
+.hist-bar:hover {
+  fill: var(--venice-blue);
+}
+
+.hist-axis line,
+.hist-axis path {
+  stroke: var(--border-color);
+  stroke-width: 1;
+}
+
+.hist-tick text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.hist-user-line {
+  stroke: var(--venice-blue);
+  stroke-width: 2;
+  stroke-dasharray: 4, 3;
+}
+
+.hist-user-tag {
+  fill: var(--venice-blue);
+}
+
+.hist-user-text {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--merino);
+  text-anchor: middle;
+}
+
+.hist-legend {
+  display: flex;
+  gap: 24px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend-box {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.legend-bar {
+  background: var(--rock-blue);
+}
+
+.legend-line {
+  width: 16px;
+  height: 2px;
+  background: var(--venice-blue);
+  display: inline-block;
+  border-top: 2px dashed var(--venice-blue);
+}
+
 

@@ -263,7 +263,46 @@
 
     </div>
 
+    <!-- Feature Distribution Histogram Section -->
+    <section class="card histogram-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <span class="card-eyebrow">Statistical Exploration</span>
+          <h3 class="card-title">Feature Distribution Histogram</h3>
+        </div>
+        <div class="hist-stat-badges" id="hist-stat-badges">
+          <!-- Populated with Min, Mean, Median, Max -->
+        </div>
+      </div>
 
+      <div class="hist-controls">
+        <div class="hist-tabs" id="hist-tabs">
+          <button type="button" class="hist-tab active" data-feature="N">Nitrogen (N)</button>
+          <button type="button" class="hist-tab" data-feature="P">Phosphorus (P)</button>
+          <button type="button" class="hist-tab" data-feature="K">Potassium (K)</button>
+          <button type="button" class="hist-tab" data-feature="temperature">Temperature</button>
+          <button type="button" class="hist-tab" data-feature="humidity">Humidity</button>
+          <button type="button" class="hist-tab" data-feature="ph">Soil pH</button>
+          <button type="button" class="hist-tab" data-feature="rainfall">Rainfall</button>
+        </div>
+      </div>
+
+      <div class="hist-chart-wrapper">
+        <div class="hist-chart-container" id="hist-chart-container">
+          <!-- Dynamic SVG histogram rendered here -->
+        </div>
+        <div class="hist-legend">
+          <div class="legend-item">
+            <span class="legend-box legend-bar"></span>
+            <span class="legend-label">Training Distribution (2,200 samples)</span>
+          </div>
+          <div class="legend-item" id="user-marker-legend">
+            <span class="legend-line legend-user"></span>
+            <span class="legend-label" id="user-marker-label">Your Current Input</span>
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
 

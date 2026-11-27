@@ -1,6 +1,7 @@
 /**
  * Crop Recommendation System - Vanilla JavaScript Client
- * Minimal, robust, handles form validation, dynamic presets, API calls, and animations.
+ * Minimal, robust, handles form validation, dynamic presets, API calls, animations,
+ * and interactive SVG feature distribution histograms.
  * Works seamlessly with server.py (port 5000), VS Code Live Server (port 5500), or standalone.
  * Strictly no emojis.
  */
@@ -19,8 +20,17 @@
     rainfall: [0.0, 1000.0]
   };
 
+  const FEATURE_UNITS = {
+    N: "ratio",
+    P: "ratio",
+    K: "ratio",
+    temperature: "deg C",
+    humidity: "%",
+    ph: "pH",
+    rainfall: "mm"
+  };
+
   // Empirical class centroids & feature scale standard deviations from the dataset
-  // Allows instantaneous client-side fallback if backend is offline or on a static server
   const FEATURE_STDS = {
     N: 36.92,
     P: 32.99,
@@ -54,6 +64,45 @@
     pomegranate: { N: 18.87, P: 18.75, K: 40.21, temperature: 21.84, humidity: 90.13, ph: 6.43, rainfall: 107.53 },
     rice: { N: 79.89, P: 47.58, K: 39.87, temperature: 23.69, humidity: 82.27, ph: 6.43, rainfall: 236.18 },
     watermelon: { N: 99.42, P: 17.0, K: 50.22, temperature: 25.59, humidity: 85.16, ph: 6.5, rainfall: 50.79 }
+  };
+
+  // Precomputed histogram distributions from Kaggle Crop Recommendation dataset (2,200 rows)
+  const HISTOGRAM_DATA = {
+    N: {
+      counts: [231, 223, 275, 285, 241, 59, 91, 68, 84, 137, 143, 118, 115, 94, 21, 15],
+      edges: [0.0, 8.75, 17.5, 26.25, 35.0, 43.75, 52.5, 61.25, 70.0, 78.75, 87.5, 96.25, 105.0, 113.75, 122.5, 131.25, 140.0],
+      min: 0.0, max: 140.0, mean: 50.55, median: 37.0
+    },
+    P: {
+      counts: [175, 225, 228, 180, 236, 269, 290, 203, 149, 35, 10, 0, 0, 56, 59, 85],
+      edges: [5.0, 13.75, 22.5, 31.25, 40.0, 48.75, 57.5, 66.25, 75.0, 83.75, 92.5, 101.25, 110.0, 118.75, 127.5, 136.25, 145.0],
+      min: 5.0, max: 145.0, mean: 53.36, median: 51.0
+    },
+    K: {
+      counts: [329, 694, 395, 438, 44, 52, 48, 0, 0, 0, 0, 0, 0, 0, 0, 200],
+      edges: [5.0, 17.5, 30.0, 42.5, 55.0, 67.5, 80.0, 92.5, 105.0, 117.5, 130.0, 142.5, 155.0, 167.5, 180.0, 192.5, 205.0],
+      min: 5.0, max: 205.0, mean: 48.15, median: 32.0
+    },
+    temperature: {
+      counts: [14, 18, 12, 53, 173, 178, 335, 450, 394, 313, 103, 74, 35, 16, 16, 16],
+      edges: [8.83, 11.0, 13.18, 15.36, 17.54, 19.72, 21.89, 24.07, 26.25, 28.43, 30.61, 32.78, 34.96, 37.14, 39.32, 41.5, 43.68],
+      min: 8.83, max: 43.68, mean: 25.62, median: 25.6
+    },
+    humidity: {
+      counts: [116, 84, 0, 18, 19, 45, 99, 111, 136, 179, 99, 112, 389, 211, 497, 85],
+      edges: [14.26, 19.62, 24.97, 30.33, 35.69, 41.05, 46.4, 51.76, 57.12, 62.48, 67.84, 73.19, 78.55, 83.91, 89.27, 94.62, 99.98],
+      min: 14.26, max: 99.98, mean: 71.48, median: 80.47
+    },
+    ph: {
+      counts: [10, 1, 25, 43, 46, 375, 453, 489, 368, 213, 107, 30, 17, 14, 6, 3],
+      edges: [3.5, 3.91, 4.31, 4.71, 5.11, 5.51, 5.92, 6.32, 6.72, 7.12, 7.52, 7.93, 8.33, 8.73, 9.13, 9.53, 9.94],
+      min: 3.5, max: 9.94, mean: 6.47, median: 6.43
+    },
+    rainfall: {
+      counts: [148, 263, 356, 218, 365, 303, 77, 89, 94, 115, 69, 33, 29, 15, 15, 11],
+      edges: [20.21, 37.61, 55.0, 72.4, 89.8, 107.2, 124.59, 141.99, 159.39, 176.78, 194.18, 211.58, 228.97, 246.37, 263.77, 281.16, 298.56],
+      min: 20.21, max: 298.56, mean: 103.46, median: 94.87
+    }
   };
 
   // Default presets for instant loading
@@ -98,8 +147,15 @@
   const modelNameBadge = document.getElementById("model-name-badge");
   const modelAccBadge = document.getElementById("model-acc-badge");
 
+  // Histogram Elements
+  const histTabsContainer = document.getElementById("hist-tabs");
+  const histStatBadges = document.getElementById("hist-stat-badges");
+  const histChartContainer = document.getElementById("hist-chart-container");
+  const userMarkerLabel = document.getElementById("user-marker-label");
+
+  let activeHistFeature = "N";
+
   // Determine candidate API endpoints
-  // If served from port 5000, target origin; if served from VS Code Live Server (port 5500) or file://, target 5000
   function getCandidateApiUrls(endpoint) {
     const urls = [];
     if (window.location.port === "5000") {
@@ -118,6 +174,8 @@
   async function init() {
     renderPresets(DEFAULT_PRESETS);
     setupEventListeners();
+    setupHistogramTabs();
+    renderHistogram(activeHistFeature);
     await fetchMetadata();
   }
 
@@ -143,10 +201,11 @@
         input.value = val;
       }
     }
+    renderHistogram(activeHistFeature);
     handleFormSubmit();
   }
 
-  // Fetch model metadata
+  // Fetch model metadata & histogram data
   async function fetchMetadata() {
     const candidateUrls = getCandidateApiUrls("/api/metadata");
     for (const url of candidateUrls) {
@@ -186,9 +245,10 @@
       form.reset();
       clearErrors();
       showEmptyState();
+      renderHistogram(activeHistFeature);
     });
 
-    // Real-time error clearing
+    // Real-time error clearing & histogram marker updating
     const inputs = form.querySelectorAll("input");
     inputs.forEach((input) => {
       input.addEventListener("input", () => {
@@ -199,8 +259,131 @@
           if (errorSpan) errorSpan.textContent = "";
         }
         formAlert.style.display = "none";
+        
+        // If current input matches active histogram, update marker
+        const feat = input.name;
+        if (feat === activeHistFeature) {
+          renderHistogram(activeHistFeature);
+        }
       });
     });
+  }
+
+  // Histogram Tabs Setup
+  function setupHistogramTabs() {
+    if (!histTabsContainer) return;
+    const tabs = histTabsContainer.querySelectorAll(".hist-tab");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeHistFeature = tab.getAttribute("data-feature");
+        renderHistogram(activeHistFeature);
+      });
+    });
+  }
+
+  // Render SVG Histogram
+  function renderHistogram(feature) {
+    if (!histChartContainer) return;
+
+    const data = HISTOGRAM_DATA[feature];
+    if (!data) return;
+
+    // Update statistical badges
+    if (histStatBadges) {
+      histStatBadges.innerHTML = `
+        <div class="hist-badge"><span class="hist-badge-k">Min</span><span class="hist-badge-v">${data.min}</span></div>
+        <div class="hist-badge"><span class="hist-badge-k">Mean</span><span class="hist-badge-v">${data.mean}</span></div>
+        <div class="hist-badge"><span class="hist-badge-k">Median</span><span class="hist-badge-v">${data.median}</span></div>
+        <div class="hist-badge"><span class="hist-badge-k">Max</span><span class="hist-badge-v">${data.max}</span></div>
+      `;
+    }
+
+    // Chart dimensions
+    const width = 800;
+    const height = 260;
+    const margin = { top: 30, right: 30, bottom: 40, left: 50 };
+    const chartW = width - margin.left - margin.right;
+    const chartH = height - margin.top - margin.bottom;
+
+    const maxCount = Math.max(...data.counts);
+    const minEdge = data.edges[0];
+    const maxEdge = data.edges[data.edges.length - 1];
+    const range = maxEdge - minEdge;
+
+    // Check user's current input value for this feature
+    const inputEl = document.getElementById(`input-${feature}`);
+    const rawVal = inputEl ? inputEl.value.trim() : "";
+    const userVal = rawVal !== "" && !isNaN(Number(rawVal)) ? Number(rawVal) : null;
+
+    if (userMarkerLabel) {
+      if (userVal !== null) {
+        userMarkerLabel.textContent = `Your Input: ${userVal} ${FEATURE_UNITS[feature] || ""}`;
+      } else {
+        userMarkerLabel.textContent = "Your Current Input (enter a value above)";
+      }
+    }
+
+    // Build SVG
+    let svgHtml = `<svg class="hist-svg" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">`;
+
+    // Horizontal grid lines & Y-axis labels
+    const yTicks = [0, Math.round(maxCount / 2), maxCount];
+    yTicks.forEach((tickVal) => {
+      const y = margin.top + chartH - (tickVal / maxCount) * chartH;
+      svgHtml += `
+        <line x1="${margin.left}" y1="${y}" x2="${margin.left + chartW}" y2="${y}" stroke="rgba(132, 179, 206, 0.25)" stroke-dasharray="3, 3" />
+        <text x="${margin.left - 10}" y="${y + 4}" font-family="var(--font-sans)" font-size="10" fill="var(--text-muted)" text-anchor="end">${tickVal}</text>
+      `;
+    });
+
+    // Histogram Bars
+    const numBins = data.counts.length;
+    const barGap = 2;
+    const barWidth = Math.max(1, (chartW / numBins) - barGap);
+
+    for (let i = 0; i < numBins; i++) {
+      const count = data.counts[i];
+      const barH = (count / maxCount) * chartH;
+      const x = margin.left + (i * (chartW / numBins)) + (barGap / 2);
+      const y = margin.top + chartH - barH;
+      const edgeStart = data.edges[i];
+      const edgeEnd = data.edges[i + 1];
+
+      svgHtml += `
+        <rect class="hist-bar" x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="2" ry="2">
+          <title>${edgeStart} to ${edgeEnd}: ${count} samples</title>
+        </rect>
+      `;
+
+      // Render X-axis labels at every 4th bin and the last bin
+      if (i % 4 === 0 || i === numBins - 1) {
+        svgHtml += `
+          <text x="${x + (barWidth / 2)}" y="${margin.top + chartH + 20}" font-family="var(--font-sans)" font-size="10" fill="var(--text-muted)" text-anchor="middle">${Math.round(edgeStart)}</text>
+        `;
+      }
+    }
+
+    // X-axis base line
+    svgHtml += `
+      <line x1="${margin.left}" y1="${margin.top + chartH}" x2="${margin.left + chartW}" y2="${margin.top + chartH}" stroke="var(--border-color)" stroke-width="1.5" />
+    `;
+
+    // User Value Vertical Marker
+    if (userVal !== null && range > 0) {
+      const clampedVal = Math.max(minEdge, Math.min(maxEdge, userVal));
+      const userX = margin.left + ((clampedVal - minEdge) / range) * chartW;
+
+      svgHtml += `
+        <line class="hist-user-line" x1="${userX}" y1="${margin.top}" x2="${userX}" y2="${margin.top + chartH}" />
+        <rect class="hist-user-tag" x="${userX - 34}" y="${margin.top - 20}" width="68" height="18" rx="3" />
+        <text class="hist-user-text" x="${userX}" y="${margin.top - 7}">${userVal} ${FEATURE_UNITS[feature] || ""}</text>
+      `;
+    }
+
+    svgHtml += `</svg>`;
+    histChartContainer.innerHTML = svgHtml;
   }
 
   // Validate form client-side
@@ -270,10 +453,8 @@
       distances.push({ crop, dist: Math.sqrt(sumSq) });
     }
 
-    // Sort ascending by distance
     distances.sort((a, b) => a.dist - b.dist);
 
-    // Convert smallest distances to softmax-like pseudo probabilities
     const top = distances.slice(0, 5);
     const invDists = top.map((t) => Math.exp(-t.dist * 0.85));
     const totalWeight = invDists.reduce((a, b) => a + b, 0);
@@ -284,7 +465,6 @@
       score: +(invDists[idx] / totalWeight).toFixed(4)
     }));
 
-    // Adjust top percentage to sum cleanly
     const sum = probabilities.reduce((acc, p) => acc + p.percentage, 0);
     if (sum !== 100) probabilities[0].percentage += (100 - sum);
 
@@ -329,14 +509,12 @@
       }
     }
 
-    // If backend was reached, display result
     if (predictionData && predictionData.crop) {
       displayResult(predictionData);
       setLoading(false);
       return;
     }
 
-    // Otherwise, execute smooth local agronomical classification
     const localResult = computeLocalPrediction(payload);
     displayResult(localResult);
     setLoading(false);
@@ -362,10 +540,8 @@
     stateEmpty.style.display = "none";
     stateResult.style.display = "flex";
 
-    // Recommended crop name
     recommendedCropName.textContent = data.crop || "Unknown";
 
-    // Confidence Tag
     const topProb = (data.probabilities && data.probabilities.length > 0) ? data.probabilities[0].percentage : 0;
     if (topProb >= 70) {
       confidenceTag.textContent = `High Confidence (${topProb}%)`;
@@ -375,7 +551,6 @@
       confidenceTag.textContent = `Top Likelihood (${topProb}%)`;
     }
 
-    // Probability List
     probabilityList.innerHTML = "";
     if (data.probabilities && data.probabilities.length > 0) {
       data.probabilities.forEach((item, idx) => {
@@ -414,7 +589,6 @@
       });
     }
 
-    // Warnings
     if (data.warnings && data.warnings.length > 0) {
       warningList.innerHTML = "";
       data.warnings.forEach((warn) => {
@@ -427,7 +601,6 @@
       warningBlock.style.display = "none";
     }
 
-    // Smooth scroll into view on mobile
     if (window.innerWidth < 960) {
       stateResult.scrollIntoView({ behavior: "smooth", block: "start" });
     }
