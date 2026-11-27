@@ -40,6 +40,7 @@ python server.py            # custom HTML/CSS/JS frontend (http://127.0.0.1:5000
 streamlit run app.py        # Streamlit interface
 python src/analysis.py      # data quality, descriptive stats, figures, hypothesis tests -> reports/
 python src/train_model.py   # CV comparison, final test evaluation, saves models/crop_pipeline.joblib
+python src/roc_bagging.py   # ROC-AUC curves & Bagging vs Random Forest comparison -> reports/
 python -m pytest            # tests (use a small synthetic dataset, not your real one)
 ```
 
@@ -148,7 +149,28 @@ so it cannot leak into the test evaluation.
 Do not quote any accuracy figure until you have run the scripts on the real dataset and read it from
 `reports/test_metrics.json`.
 
-## 8. Future work
+## 8. ROC-AUC and Bagging
+
+Compare standard `BaggingClassifier` (with Decision Tree base estimators) against `RandomForestClassifier` (with feature subspace sampling), computing one-vs-rest ROC curves, micro-average AUC, and confusion matrices on the held-out test set:
+
+```bash
+python src/roc_bagging.py
+```
+
+Command-line options:
+- `--data PATH`: Path to CSV dataset (default: `data/Crop_recommendation.csv`)
+- `--reports-dir PATH`: Directory for metrics and figures (default: `reports`)
+- `--seed INT`: Random state seed (default: `42`)
+- `--test-size FLOAT`: Fraction for test split (default: `0.2`)
+
+Generated output files:
+- `reports/roc_bagging_metrics.json`: Accuracy, Macro-F1, Macro-AUC (OvR), Micro-AUC, and misclassification counts
+- `reports/figures/roc_bagging.png`: 22-class One-vs-Rest ROC curves + micro-average curve for Bagging
+- `reports/figures/roc_random_forest.png`: 22-class One-vs-Rest ROC curves + micro-average curve for Random Forest
+- `reports/figures/confusion_bagging.png` & `reports/figures/confusion_random_forest.png`: Confusion matrix heatmaps
+- `reports/confusion_matrix_bagging.csv` & `reports/confusion_matrix_random_forest.csv`: Raw confusion matrices
+
+## 9. Future work
 
 Regional validation data, season and location features, permutation-importance explanations,
 hyperparameter search on training data, and external validation on data not used in development.

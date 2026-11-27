@@ -1,0 +1,30 @@
+{
+  "BaggingClassifier": {
+    "model_slug": "bagging",
+    "accuracy": 0.990909090909091,
+    "macro_f1": 0.9909062482233214,
+    "macro_auc": 0.9999458874458874,
+    "micro_auc": 0.9999761412829594,
+    "misclassified_count": 4,
+    "total_test_samples": 440,
+    "figures": {
+      "roc_curve": "reports\\figures\\roc_bagging.png",
+      "confusion_heatmap": "reports\\figures\\confusion_bagging.png"
+    },
+    "confusion_matrix_csv": "reports\\confusion_matrix_bagging.csv"
+  },
+  "RandomForestClassifier": {
+    "model_slug": "random_forest",
+    "accuracy": 0.9931818181818182,
+    "macro_f1": 0.9931775541531639,
+    "macro_auc": 1.0,
+    "micro_auc": 0.9999949576938213,
+    "misclassified_count": 3,
+    "total_test_samples": 440,
+    "figures": {
+      "roc_curve": "reports\\figures\\roc_random_forest.png",
+      "confusion_heatmap": "reports\\figures\\confusion_random_forest.png"
+    },
+    "confusion_matrix_csv": "reports\\confusion_matrix_random_forest.csv"
+  }
+}
